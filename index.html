@@ -4,101 +4,323 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OG STUDY — Coming Soon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #09090c;
-      --card: #121218;
-      --text: #f4f4f6;
-      --muted: #a1a1aa;
-      --accent: #ff6b00;
-      --pink: #ff4d8d;
-      --border: rgba(255, 77, 141, 0.28);
-    }
-
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
     }
 
     body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090d;
+      color: #ffffff;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at top, rgba(255, 77, 141, 0.14), transparent 55%),
-        radial-gradient(circle at bottom right, rgba(255, 107, 0, 0.12), transparent 50%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
     }
 
+    /* Full-screen 3D Canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Subtle vignette so the center card pops */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 20%, rgba(9, 9, 13, 0.78) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Glassmorphic Card */
     .card {
-      width: 100%;
-      max-width: 520px;
-      padding: 44px 28px;
-      border-radius: 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      max-width: 660px;
+      padding: 3.5rem 2.5rem;
+      border-radius: 24px;
+      background: rgba(18, 18, 25, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 46, 147, 0.22);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(255, 107, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+      animation: floatCard 6s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
 
     .badge {
       display: inline-block;
-      padding: 6px 14px;
+      padding: 0.42rem 1.15rem;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #ff9ec2;
-      background: rgba(255, 77, 141, 0.12);
-      border: 1px solid rgba(255, 77, 141, 0.35);
-      margin-bottom: 18px;
+      color: #ff4d9e;
+      background: rgba(255, 46, 147, 0.12);
+      border: 1px solid rgba(255, 46, 147, 0.35);
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 20px rgba(255, 46, 147, 0.2);
     }
 
     h1 {
-      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--accent);
-      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ff7a00 0%, #ff5500 60%, #ff2e93 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 0 24px rgba(255, 107, 0, 0.28));
     }
 
-    p {
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.6;
-      max-width: 40ch;
-      margin: 0 auto 28px;
+    p.subtitle {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+      max-width: 480px;
+      margin: 0 auto 2rem auto;
     }
 
     .contact {
-      font-size: 0.9rem;
-      color: var(--muted);
+      font-size: 0.95rem;
+      color: #94a3b8;
     }
 
     .contact a {
-      color: var(--pink);
+      color: #ff4d9e;
       text-decoration: none;
       font-weight: 600;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
     }
 
     .contact a:hover {
-      text-decoration: underline;
+      color: #ff7a00;
+      text-shadow: 0 0 12px rgba(255, 122, 0, 0.6);
     }
   </style>
 </head>
 <body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="vignette"></div>
+
   <main class="card">
-    <span class="badge">Launching Soon</span>
+    <div class="badge">LAUNCHING SOON</div>
     <h1>OG STUDY</h1>
-    <p>Learn Smarter, Excel Faster. We're putting the finishing touches on our platform.</p>
+    <p class="subtitle">
+      Learn Smarter, Excel Faster. We're putting the finishing touches on our platform.
+    </p>
     <div class="contact">
       Need help? Contact <a href="mailto:contact@ogstudy.in">contact@ogstudy.in</a>
     </div>
   </main>
+
+  <script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height, cx, cy;
+    let particles = [];
+    let orbs = [];
+    let mouse = { x: null, y: null, targetX: 0, targetY: 0 };
+
+    const PARTICLE_COUNT = 160;
+    const CONNECTION_DIST = 135;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      cx = width / 2;
+      cy = height / 2;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.targetX = (e.clientX - cx) * 0.04;
+      mouse.targetY = (e.clientY - cy) * 0.04;
+    });
+
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    // Heavy glowing plasma orbs in background
+    class GlowOrb {
+      constructor(color, radius, speedX, speedY, x, y) {
+        this.color = color;
+        this.radius = radius;
+        this.vx = speedX;
+        this.vy = speedY;
+        this.x = x;
+        this.y = y;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < -this.radius * 0.3 || this.x > width + this.radius * 0.3) this.vx *= -1;
+        if (this.y < -this.radius * 0.3 || this.y > height + this.radius * 0.3) this.vy *= -1;
+      }
+
+      draw() {
+        const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+        grad.addColorStop(0, this.color);
+        grad.addColorStop(1, 'rgba(9, 9, 13, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3D Swirling Neural / Energy Particles
+    class Particle {
+      constructor() {
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.angle = Math.random() * Math.PI * 2;
+        this.radius = initial
+          ? Math.random() * Math.max(width, height) * 0.65
+          : Math.max(width, height) * 0.65;
+        this.z = Math.random() * 2 + 0.4; // depth factor
+        this.angularSpeed = (0.0018 + Math.random() * 0.003) * (Math.random() > 0.3 ? 1 : -1);
+        this.radialSpeed = 0.25 + Math.random() * 0.45;
+        this.size = (1.4 + Math.random() * 2.4) * this.z;
+        this.isOrange = Math.random() > 0.45;
+        this.pulseOffset = Math.random() * Math.PI * 2;
+      }
+
+      update(time) {
+        this.angle += this.angularSpeed * this.z;
+        this.radius -= this.radialSpeed * this.z;
+
+        if (this.radius < 30) {
+          this.reset(false);
+        }
+
+        // 3D perspective projection
+        const tiltX = Math.cos(this.angle) * this.radius;
+        const tiltY = Math.sin(this.angle) * this.radius * 0.62;
+
+        this.x = cx + tiltX + mouse.targetX * this.z;
+        this.y = cy + tiltY + mouse.targetY * this.z;
+        this.alpha = Math.min(1, (this.radius / 180)) * (0.45 + 0.4 * Math.sin(time * 0.003 + this.pulseOffset));
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.isOrange
+          ? `rgba(255, 115, 0, ${this.alpha})`
+          : `rgba(255, 46, 147, ${this.alpha})`;
+        ctx.shadowBlur = 12 * this.z;
+        ctx.shadowColor = this.isOrange ? '#ff6b00' : '#ff2e93';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function init() {
+      orbs = [
+        new GlowOrb('rgba(255, 107, 0, 0.22)', 420, 0.7, 0.5, width * 0.25, height * 0.3),
+        new GlowOrb('rgba(255, 46, 147, 0.20)', 460, -0.6, 0.6, width * 0.75, height * 0.7),
+        new GlowOrb('rgba(138, 43, 226, 0.14)', 380, 0.4, -0.5, width * 0.5, height * 0.2)
+      ];
+
+      particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < CONNECTION_DIST) {
+            const opacity = (1 - dist / CONNECTION_DIST) * 0.28;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = particles[i].isOrange
+              ? `rgba(255, 115, 0, ${opacity})`
+              : `rgba(255, 46, 147, ${opacity})`;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+
+        // Interactive laser lines toward cursor
+        if (mouse.x !== null && mouse.y !== null) {
+          const mdx = particles[i].x - mouse.x;
+          const mdy = particles[i].y - mouse.y;
+          const mDist = Math.hypot(mdx, mdy);
+          if (mDist < 180) {
+            const mOpacity = (1 - mDist / 180) * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(255, 165, 80, ${mOpacity})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate(time) {
+      // Motion trail effect for heavy dynamic feel
+      ctx.fillStyle = 'rgba(9, 9, 13, 0.28)';
+      ctx.fillRect(0, 0, width, height);
+
+      orbs.forEach((orb) => {
+        orb.update();
+        orb.draw();
+      });
+
+      particles.forEach((p) => {
+        p.update(time);
+        p.draw();
+      });
+
+      drawConnections();
+      requestAnimationFrame(animate);
+    }
+
+    init();
+    requestAnimationFrame(animate);
+  </script>
 </body>
 </html>
