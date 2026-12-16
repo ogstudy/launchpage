@@ -45,10 +45,10 @@
       background: rgba(14, 14, 20, 0.48);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 46, 147, 0.28);
+      border: 1px solid rgba(34, 197, 94, 0.30);
       box-shadow:
         0 28px 70px rgba(0, 0, 0, 0.72),
-        0 0 60px rgba(255, 107, 0, 0.14),
+        0 0 60px rgba(255, 122, 0, 0.14),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
       text-align: center;
     }
@@ -61,9 +61,9 @@
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #ff4d9e;
-      background: rgba(255, 46, 147, 0.14);
-      border: 1px solid rgba(255, 46, 147, 0.38);
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.38);
       margin-bottom: 1.5rem;
     }
 
@@ -71,11 +71,11 @@
       font-size: clamp(2.4rem, 5vw, 3.6rem);
       font-weight: 800;
       letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ff7a00 0%, #ff5500 58%, #ff2e93 100%);
+      background: linear-gradient(135deg, #ff7a00 0%, #ff5500 52%, #22c55e 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
-      filter: drop-shadow(0 0 24px rgba(255, 107, 0, 0.3));
+      filter: drop-shadow(0 0 24px rgba(255, 122, 0, 0.28));
     }
 
     p.subtitle {
@@ -96,7 +96,7 @@
     }
 
     .help-link {
-      color: #ff4d9e;
+      color: #22c55e;
       text-decoration: none;
       font-weight: 700;
       transition: color 0.2s ease, text-shadow 0.2s ease;
@@ -120,8 +120,8 @@
     }
 
     .email-note a:hover {
-      color: #ff7a00;
-      border-color: #ff7a00;
+      color: #22c55e;
+      border-color: #22c55e;
     }
   </style>
 </head>
@@ -173,7 +173,7 @@
       }
     `;
 
-    // Smooth volumetric 3D-layered wave & aurora shader (no lines or dots)
+    // Smooth volumetric wave & bloom shader in Orange (#ff7a00) and Green (#22c55e)
     const fragmentShader = `
       precision highp float;
 
@@ -193,68 +193,8 @@
         vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / min(uResolution.x, uResolution.y);
 
         // Deep dark base
-        vec3 baseColor = vec3(0.035, 0.035, 0.052);
+        vec3 baseColor = vec3(0.035, 0.042, 0.045);
 
-        // Ambient 3D-feeling radial light blooms
+        // Ambient radial blooms in orange and emerald green
         float glowOrange = exp(-length(uv - vec2(-0.42 + uMouse.x * 0.2, 0.18 + uMouse.y * 0.15)) * 2.1);
-        float glowPink = exp(-length(uv - vec2(0.45 - uMouse.x * 0.2, -0.22 - uMouse.y * 0.15)) * 2.0);
-
-        vec3 orange = vec3(1.0, 0.45, 0.02);
-        vec3 pink = vec3(1.0, 0.18, 0.58);
-        vec3 warmAmber = vec3(1.0, 0.65, 0.18);
-
-        vec3 col = baseColor;
-        col += orange * glowOrange * 0.34;
-        col += pink * glowPink * 0.30;
-
-        // Sweeping 3D depth ribbons
-        float r1 = waveRibbon(uv, 2.2, 0.65, 0.28, 0.12, 0.024);
-        float r2 = waveRibbon(uv, 1.7, -0.48, 0.34, -0.10, 0.028);
-        float r3 = waveRibbon(uv, 2.8, 0.85, 0.20, -0.24, 0.018);
-
-        col += mix(orange, warmAmber, 0.45) * r1 * 0.22;
-        col += mix(pink, orange, 0.35) * r2 * 0.20;
-        col += pink * r3 * 0.15;
-
-        // Soft vignette at screen edges
-        float vig = 1.0 - smoothstep(0.45, 1.35, length(uv));
-        col *= mix(0.65, 1.05, vig);
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `;
-
-    const material = new THREE.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      uniforms
-    });
-
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-    scene.add(mesh);
-
-    const targetMouse = new THREE.Vector2(0, 0);
-
-    window.addEventListener('mousemove', (e) => {
-      targetMouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
-    });
-
-    window.addEventListener('resize', () => {
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
-    });
-
-    const clock = new THREE.Clock();
-
-    function animate() {
-      uniforms.uTime.value = clock.getElapsedTime();
-      uniforms.uMouse.value.lerp(targetMouse, 0.05);
-      renderer.render(scene, camera);
-      requestAnimationFrame(animate);
-    }
-
-    animate();
-  </script>
-</body>
-</html>
+        float glowGreen  = exp(-length(uv - vec2(0.45 - uMouse.x * 0.2
