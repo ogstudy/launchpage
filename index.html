@@ -6,7 +6,7 @@
   <title>OG STUDY — Coming Soon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       margin: 0;
@@ -36,11 +36,11 @@
       display: block;
     }
 
-    /* Subtle vignette so the center card pops */
+    /* Vignette so the center glass card stands out clearly */
     .vignette {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, transparent 20%, rgba(9, 9, 13, 0.78) 100%);
+      background: radial-gradient(circle at center, rgba(9, 9, 13, 0.12) 15%, rgba(9, 9, 13, 0.82) 100%);
       z-index: 1;
       pointer-events: none;
     }
@@ -53,14 +53,14 @@
       max-width: 660px;
       padding: 3.5rem 2.5rem;
       border-radius: 24px;
-      background: rgba(18, 18, 25, 0.62);
+      background: rgba(18, 18, 25, 0.65);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 46, 147, 0.22);
+      border: 1px solid rgba(255, 46, 147, 0.25);
       box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.65),
-        0 0 40px rgba(255, 107, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        0 25px 60px rgba(0, 0, 0, 0.7),
+        0 0 45px rgba(255, 107, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
       text-align: center;
       animation: floatCard 6s ease-in-out infinite;
     }
@@ -82,14 +82,14 @@
       background: rgba(255, 46, 147, 0.12);
       border: 1px solid rgba(255, 46, 147, 0.35);
       margin-bottom: 1.5rem;
-      box-shadow: 0 0 20px rgba(255, 46, 147, 0.2);
+      box-shadow: 0 0 20px rgba(255, 46, 147, 0.22);
     }
 
     h1 {
       font-size: clamp(2.4rem, 5vw, 3.6rem);
       font-weight: 800;
       letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ff7a00 0%, #ff5500 60%, #ff2e93 100%);
+      background: linear-gradient(135deg, #ff7a00 0%, #ff5500 58%, #ff2e93 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
@@ -100,25 +100,50 @@
       font-size: 1.05rem;
       line-height: 1.65;
       color: #cbd5e1;
-      max-width: 480px;
+      max-width: 490px;
       margin: 0 auto 2rem auto;
     }
 
-    .contact {
+    .contact-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
       font-size: 0.95rem;
       color: #94a3b8;
     }
 
-    .contact a {
+    .whatsapp-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       color: #ff4d9e;
       text-decoration: none;
-      font-weight: 600;
-      transition: color 0.2s ease, text-shadow 0.2s ease;
+      font-weight: 700;
+      transition: color 0.2s ease, text-shadow 0.2s ease, transform 0.2s ease;
     }
 
-    .contact a:hover {
+    .whatsapp-link:hover {
       color: #ff7a00;
-      text-shadow: 0 0 12px rgba(255, 122, 0, 0.6);
+      text-shadow: 0 0 14px rgba(255, 122, 0, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .email-note {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .email-note a {
+      color: #cbd5e1;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(203, 213, 225, 0.35);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .email-note a:hover {
+      color: #ff7a00;
+      border-color: #ff7a00;
     }
   </style>
 </head>
@@ -132,8 +157,21 @@
     <p class="subtitle">
       Learn Smarter, Excel Faster. We're putting the finishing touches on our platform.
     </p>
-    <div class="contact">
-      Need help? Contact <a href="mailto:contact@ogstudy.in">contact@ogstudy.in</a>
+    <div class="contact-group">
+      <div>
+        Need help?
+        <a
+          class="whatsapp-link"
+          href="https://wa.me/919415965083?text=Hi%20OG%20STUDY%20team%2C%20I%20need%20help%20regarding%20the%20platform."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Chat on WhatsApp
+        </a>
+      </div>
+      <div class="email-note">
+        Email: <a href="mailto:ogstudy2026@gmail.com">ogstudy2026@gmail.com</a>
+      </div>
     </div>
   </main>
 
@@ -142,12 +180,18 @@
     const ctx = canvas.getContext('2d');
 
     let width, height, cx, cy;
-    let particles = [];
-    let orbs = [];
-    let mouse = { x: null, y: null, targetX: 0, targetY: 0 };
+    let rotX = 0.35;
+    let rotY = 0;
+    let targetRotX = 0.35;
+    let targetRotY = 0;
+    let mouse = { x: null, y: null };
 
-    const PARTICLE_COUNT = 160;
-    const CONNECTION_DIST = 135;
+    const FOV = 680;
+    const NODE_COUNT = 190;
+    const RING_POINTS = 96;
+
+    let nodes = [];
+    let rings = [];
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -162,165 +206,108 @@
     window.addEventListener('mousemove', (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
-      mouse.targetX = (e.clientX - cx) * 0.04;
-      mouse.targetY = (e.clientY - cy) * 0.04;
+      const nx = (e.clientX / width - 0.5) * 2;
+      const ny = (e.clientY / height - 0.5) * 2;
+      targetRotY = nx * 0.9;
+      targetRotX = 0.35 + ny * 0.65;
     });
 
     window.addEventListener('mouseleave', () => {
       mouse.x = null;
       mouse.y = null;
+      targetRotX = 0.35;
     });
 
-    // Heavy glowing plasma orbs in background
-    class GlowOrb {
-      constructor(color, radius, speedX, speedY, x, y) {
-        this.color = color;
-        this.radius = radius;
-        this.vx = speedX;
-        this.vy = speedY;
-        this.x = x;
-        this.y = y;
-      }
+    // Rotate a 3D point around X and Y axes
+    function rotate3D(x, y, z, ax, ay) {
+      // Rotate around Y
+      const cosY = Math.cos(ay);
+      const sinY = Math.sin(ay);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
 
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.x < -this.radius * 0.3 || this.x > width + this.radius * 0.3) this.vx *= -1;
-        if (this.y < -this.radius * 0.3 || this.y > height + this.radius * 0.3) this.vy *= -1;
-      }
+      // Rotate around X
+      const cosX = Math.cos(ax);
+      const sinX = Math.sin(ax);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
 
-      draw() {
-        const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
-        grad.addColorStop(0, this.color);
-        grad.addColorStop(1, 'rgba(9, 9, 13, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      return { x: x1, y: y2, z: z2 };
     }
 
-    // 3D Swirling Neural / Energy Particles
-    class Particle {
-      constructor() {
-        this.reset(true);
-      }
-
-      reset(initial = false) {
-        this.angle = Math.random() * Math.PI * 2;
-        this.radius = initial
-          ? Math.random() * Math.max(width, height) * 0.65
-          : Math.max(width, height) * 0.65;
-        this.z = Math.random() * 2 + 0.4; // depth factor
-        this.angularSpeed = (0.0018 + Math.random() * 0.003) * (Math.random() > 0.3 ? 1 : -1);
-        this.radialSpeed = 0.25 + Math.random() * 0.45;
-        this.size = (1.4 + Math.random() * 2.4) * this.z;
-        this.isOrange = Math.random() > 0.45;
-        this.pulseOffset = Math.random() * Math.PI * 2;
-      }
-
-      update(time) {
-        this.angle += this.angularSpeed * this.z;
-        this.radius -= this.radialSpeed * this.z;
-
-        if (this.radius < 30) {
-          this.reset(false);
-        }
-
-        // 3D perspective projection
-        const tiltX = Math.cos(this.angle) * this.radius;
-        const tiltY = Math.sin(this.angle) * this.radius * 0.62;
-
-        this.x = cx + tiltX + mouse.targetX * this.z;
-        this.y = cy + tiltY + mouse.targetY * this.z;
-        this.alpha = Math.min(1, (this.radius / 180)) * (0.45 + 0.4 * Math.sin(time * 0.003 + this.pulseOffset));
-      }
-
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = this.isOrange
-          ? `rgba(255, 115, 0, ${this.alpha})`
-          : `rgba(255, 46, 147, ${this.alpha})`;
-        ctx.shadowBlur = 12 * this.z;
-        ctx.shadowColor = this.isOrange ? '#ff6b00' : '#ff2e93';
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
+    // Project 3D coordinates onto 2D screen with perspective
+    function project3D(x, y, z) {
+      const depth = FOV + z;
+      const scale = depth > 40 ? FOV / depth : 0.1;
+      return {
+        x: cx + x * scale,
+        y: cy + y * scale,
+        scale,
+        z
+      };
     }
 
-    function init() {
-      orbs = [
-        new GlowOrb('rgba(255, 107, 0, 0.22)', 420, 0.7, 0.5, width * 0.25, height * 0.3),
-        new GlowOrb('rgba(255, 46, 147, 0.20)', 460, -0.6, 0.6, width * 0.75, height * 0.7),
-        new GlowOrb('rgba(138, 43, 226, 0.14)', 380, 0.4, -0.5, width * 0.5, height * 0.2)
+    function init3DScene() {
+      nodes = [];
+      // Fibonacci sphere distribution for balanced 3D constellation
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const sphereRadius = Math.min(width, height) * 0.44 + 140;
+
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const yNorm = 1 - (i / (NODE_COUNT - 1)) * 2;
+        const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+        const theta = goldenAngle * i;
+
+        const r = sphereRadius * (0.72 + Math.random() * 0.45);
+        nodes.push({
+          baseX: Math.cos(theta) * radiusAtY * r,
+          baseY: yNorm * r,
+          baseZ: Math.sin(theta) * radiusAtY * r,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.0015 + Math.random() * 0.002,
+          size: 1.8 + Math.random() * 2.4,
+          isOrange: i % 2 === 0
+        });
+      }
+
+      // Three tilted 3D orbital rings around the core
+      rings = [
+        { radius: sphereRadius * 0.92, tiltX: 0.65, tiltZ: 0.25, speed: 0.0045, color: '255, 115, 0' },
+        { radius: sphereRadius * 1.08, tiltX: -0.85, tiltZ: -0.45, speed: -0.0032, color: '255, 46, 147' },
+        { radius: sphereRadius * 0.76, tiltX: 1.15, tiltZ: 0.75, speed: 0.006, color: '255, 145, 40' }
       ];
-
-      particles = [];
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push(new Particle());
-      }
     }
 
-    function drawConnections() {
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.hypot(dx, dy);
+    function draw3DRings(time) {
+      rings.forEach((ring, rIdx) => {
+        const pts = [];
+        for (let i = 0; i < RING_POINTS; i++) {
+          const angle = (i / RING_POINTS) * Math.PI * 2 + time * ring.speed;
+          const wave = Math.sin(angle * 4 + time * 0.002) * 14;
+          const rad = ring.radius + wave;
 
-          if (dist < CONNECTION_DIST) {
-            const opacity = (1 - dist / CONNECTION_DIST) * 0.28;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = particles[i].isOrange
-              ? `rgba(255, 115, 0, ${opacity})`
-              : `rgba(255, 46, 147, ${opacity})`;
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
-          }
+          let px = Math.cos(angle) * rad;
+          let py = Math.sin(angle) * rad;
+          let pz = Math.sin(angle * 2 + rIdx) * 35;
+
+          // Local ring tilt
+          const tilted = rotate3D(px, py, pz, ring.tiltX, ring.tiltZ);
+          // Global camera rotation
+          const world = rotate3D(tilted.x, tilted.y, tilted.z, rotX, rotY);
+          pts.push(project3D(world.x, world.y, world.z));
         }
 
-        // Interactive laser lines toward cursor
-        if (mouse.x !== null && mouse.y !== null) {
-          const mdx = particles[i].x - mouse.x;
-          const mdy = particles[i].y - mouse.y;
-          const mDist = Math.hypot(mdx, mdy);
-          if (mDist < 180) {
-            const mOpacity = (1 - mDist / 180) * 0.55;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(255, 165, 80, ${mOpacity})`;
-            ctx.lineWidth = 1.1;
-            ctx.stroke();
-          }
-        }
-      }
-    }
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % pts.length];
+          const depthAlpha = Math.max(0.06, Math.min(0.55, p1.scale * 0.42));
 
-    function animate(time) {
-      // Motion trail effect for heavy dynamic feel
-      ctx.fillStyle = 'rgba(9, 9, 13, 0.28)';
-      ctx.fillRect(0, 0, width, height);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(${ring.color}, ${depthAlpha})`;
+          ctx.lineWidth = Math.max(0.7, p1.scale * 1.45);
+          ctx.stroke();
 
-      orbs.forEach((orb) => {
-        orb.update();
-        orb.draw();
-      });
-
-      particles.forEach((p) => {
-        p.update(time);
-        p.draw();
-      });
-
-      drawConnections();
-      requestAnimationFrame(animate);
-    }
-
-    init();
-    requestAnimationFrame(animate);
-  </script>
-</body>
-</html>
+          // Bright traveling pulse dots along each ring
+          if (i % 16 === 0) {
