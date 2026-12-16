@@ -26,7 +26,7 @@
       position: relative;
     }
 
-    #bg-canvas {
+    #webgl-bg {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -42,21 +42,15 @@
       max-width: 660px;
       padding: 3.5rem 2.5rem;
       border-radius: 24px;
-      background: rgba(18, 18, 25, 0.36);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 46, 147, 0.35);
+      background: rgba(14, 14, 20, 0.48);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 46, 147, 0.28);
       box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.65),
-        0 0 55px rgba(255, 107, 0, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        0 0 60px rgba(255, 107, 0, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
       text-align: center;
-      animation: floatCard 6s ease-in-out infinite;
-    }
-
-    @keyframes floatCard {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
     }
 
     .badge {
@@ -68,10 +62,9 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #ff4d9e;
-      background: rgba(255, 46, 147, 0.16);
-      border: 1px solid rgba(255, 46, 147, 0.42);
+      background: rgba(255, 46, 147, 0.14);
+      border: 1px solid rgba(255, 46, 147, 0.38);
       margin-bottom: 1.5rem;
-      box-shadow: 0 0 22px rgba(255, 46, 147, 0.28);
     }
 
     h1 {
@@ -82,7 +75,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
-      filter: drop-shadow(0 0 24px rgba(255, 107, 0, 0.35));
+      filter: drop-shadow(0 0 24px rgba(255, 107, 0, 0.3));
     }
 
     p.subtitle {
@@ -133,7 +126,7 @@
   </style>
 </head>
 <body>
-  <canvas id="bg-canvas"></canvas>
+  <canvas id="webgl-bg"></canvas>
 
   <main class="card">
     <div class="badge">LAUNCHING SOON</div>
@@ -158,298 +151,110 @@
     </div>
   </main>
 
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.getElementById('webgl-bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
 
-    let width, height, cx, cy;
-    let rotX = 0.45;
-    let rotY = 0;
-    let targetRotX = 0.45;
-    let targetRotY = 0;
-    let mouse = { x: null, y: null };
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    const FOV = 560;
-    const NODE_COUNT = 260;
-    const RING_POINTS = 120;
+    const uniforms = {
+      uTime: { value: 0 },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      uMouse: { value: new THREE.Vector2(0, 0) }
+    };
 
-    let nodes = [];
-    let rings = [];
-    let coreVertices = [];
-    let coreEdges = [];
+    const vertexShader = `
+      void main() {
+        gl_Position = vec4(position, 1.0);
+      }
+    `;
 
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cx = width / 2;
-      cy = height / 2;
-      buildGeometry();
-    }
+    // Smooth volumetric 3D-layered wave & aurora shader (no lines or dots)
+    const fragmentShader = `
+      precision highp float;
 
-    window.addEventListener('resize', resize);
+      uniform float uTime;
+      uniform vec2 uResolution;
+      uniform vec2 uMouse;
+
+      float waveRibbon(vec2 uv, float freq, float speed, float amp, float yOffset, float thickness) {
+        float x = uv.x * freq + uTime * speed + uMouse.x * 0.45;
+        float depthShift = sin(uv.x * 1.4 - uTime * 0.35) * 0.14;
+        float yWave = sin(x + cos(x * 0.65 - uTime * 0.4)) * amp + yOffset + depthShift + uMouse.y * 0.25;
+        float dist = abs(uv.y - yWave);
+        return pow(thickness / max(dist, 0.004), 1.45);
+      }
+
+      void main() {
+        vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / min(uResolution.x, uResolution.y);
+
+        // Deep dark base
+        vec3 baseColor = vec3(0.035, 0.035, 0.052);
+
+        // Ambient 3D-feeling radial light blooms
+        float glowOrange = exp(-length(uv - vec2(-0.42 + uMouse.x * 0.2, 0.18 + uMouse.y * 0.15)) * 2.1);
+        float glowPink = exp(-length(uv - vec2(0.45 - uMouse.x * 0.2, -0.22 - uMouse.y * 0.15)) * 2.0);
+
+        vec3 orange = vec3(1.0, 0.45, 0.02);
+        vec3 pink = vec3(1.0, 0.18, 0.58);
+        vec3 warmAmber = vec3(1.0, 0.65, 0.18);
+
+        vec3 col = baseColor;
+        col += orange * glowOrange * 0.34;
+        col += pink * glowPink * 0.30;
+
+        // Sweeping 3D depth ribbons
+        float r1 = waveRibbon(uv, 2.2, 0.65, 0.28, 0.12, 0.024);
+        float r2 = waveRibbon(uv, 1.7, -0.48, 0.34, -0.10, 0.028);
+        float r3 = waveRibbon(uv, 2.8, 0.85, 0.20, -0.24, 0.018);
+
+        col += mix(orange, warmAmber, 0.45) * r1 * 0.22;
+        col += mix(pink, orange, 0.35) * r2 * 0.20;
+        col += pink * r3 * 0.15;
+
+        // Soft vignette at screen edges
+        float vig = 1.0 - smoothstep(0.45, 1.35, length(uv));
+        col *= mix(0.65, 1.05, vig);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms
+    });
+
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    scene.add(mesh);
+
+    const targetMouse = new THREE.Vector2(0, 0);
 
     window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      const nx = (e.clientX / width - 0.5) * 2;
-      const ny = (e.clientY / height - 0.5) * 2;
-      targetRotY = nx * 1.15;
-      targetRotX = 0.45 + ny * 0.8;
+      targetMouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
     });
 
-    window.addEventListener('mouseleave', () => {
-      mouse.x = null;
-      mouse.y = null;
-      targetRotX = 0.45;
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
     });
 
-    function rotate3D(x, y, z, ax, ay) {
-      const cosY = Math.cos(ay);
-      const sinY = Math.sin(ay);
-      const x1 = x * cosY - z * sinY;
-      const z1 = x * sinY + z * cosY;
+    const clock = new THREE.Clock();
 
-      const cosX = Math.cos(ax);
-      const sinX = Math.sin(ax);
-      const y2 = y * cosX - z1 * sinX;
-      const z2 = y * sinX + z1 * cosX;
-
-      return { x: x1, y: y2, z: z2 };
-    }
-
-    function project3D(x, y, z) {
-      const depth = FOV + z;
-      const scale = depth > 35 ? FOV / depth : 0.15;
-      return {
-        x: cx + x * scale,
-        y: cy + y * scale,
-        scale,
-        z
-      };
-    }
-
-    function buildGeometry() {
-      nodes = [];
-      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-      const baseRadius = Math.max(240, Math.min(width, height) * 0.44);
-
-      for (let i = 0; i < NODE_COUNT; i++) {
-        const yNorm = 1 - (i / (NODE_COUNT - 1)) * 2;
-        const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
-        const theta = goldenAngle * i;
-        const r = baseRadius * (0.58 + Math.random() * 0.62);
-
-        nodes.push({
-          baseX: Math.cos(theta) * radiusAtY * r,
-          baseY: yNorm * r,
-          baseZ: Math.sin(theta) * radiusAtY * r,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.0022 + Math.random() * 0.0028,
-          size: 2.6 + Math.random() * 2.8,
-          isOrange: i % 2 === 0
-        });
-      }
-
-      rings = [
-        { radius: baseRadius * 0.85, tiltX: 0.72, tiltZ: 0.32, speed: 0.0055, color: '255, 122, 0' },
-        { radius: baseRadius * 1.05, tiltX: -0.92, tiltZ: -0.48, speed: -0.0042, color: '255, 46, 147' },
-        { radius: baseRadius * 0.68, tiltX: 1.25, tiltZ: 0.82, speed: 0.0072, color: '255, 175, 65' },
-        { radius: baseRadius * 1.18, tiltX: 0.35, tiltZ: -1.05, speed: -0.0028, color: '255, 85, 120' }
-      ];
-
-      const phi = (1 + Math.sqrt(5)) / 2;
-      const s = baseRadius * 0.62;
-      const rawVerts = [
-        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
-      ];
-      coreVertices = rawVerts.map(([vx, vy, vz]) => {
-        const len = Math.hypot(vx, vy, vz) || 1;
-        return {
-          x: (vx / len) * s,
-          y: (vy / len) * s,
-          z: (vz / len) * s
-        };
-      });
-
-      coreEdges = [];
-      for (let i = 0; i < coreVertices.length; i++) {
-        for (let j = i + 1; j < coreVertices.length; j++) {
-          const d = Math.hypot(
-            coreVertices[i].x - coreVertices[j].x,
-            coreVertices[i].y - coreVertices[j].y,
-            coreVertices[i].z - coreVertices[j].z
-          );
-          if (d < s * 1.15) {
-            coreEdges.push([i, j]);
-          }
-        }
-      }
-    }
-
-    function draw3DCore(time) {
-      const spinX = rotX + time * 0.00065;
-      const spinY = rotY + time * 0.001;
-      const projectedVerts = coreVertices.map((v) => {
-        const w = rotate3D(v.x, v.y, v.z, spinX, spinY);
-        return project3D(w.x, w.y, w.z);
-      });
-
-      coreEdges.forEach(([i, j], idx) => {
-        const a = projectedVerts[i];
-        const b = projectedVerts[j];
-        const isOrange = idx % 2 === 0;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = isOrange
-          ? 'rgba(255, 122, 0, 0.55)'
-          : 'rgba(255, 46, 147, 0.52)';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      });
-
-      projectedVerts.forEach((p, idx) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(2.5, 4 * p.scale), 0, Math.PI * 2);
-        ctx.fillStyle = idx % 2 === 0
-          ? 'rgba(255, 145, 30, 0.95)'
-          : 'rgba(255, 75, 168, 0.95)';
-        ctx.fill();
-      });
-    }
-
-    function draw3DRings(time) {
-      rings.forEach((ring, rIdx) => {
-        const pts = [];
-        for (let i = 0; i < RING_POINTS; i++) {
-          const angle = (i / RING_POINTS) * Math.PI * 2 + time * ring.speed;
-          const wave = Math.sin(angle * 5 + time * 0.003) * 18;
-          const rad = ring.radius + wave;
-
-          const px = Math.cos(angle) * rad;
-          const py = Math.sin(angle) * rad;
-          const pz = Math.sin(angle * 2 + rIdx) * 48;
-
-          const tilted = rotate3D(px, py, pz, ring.tiltX, ring.tiltZ);
-          const world = rotate3D(tilted.x, tilted.y, tilted.z, rotX, rotY);
-          pts.push(project3D(world.x, world.y, world.z));
-        }
-
-        for (let i = 0; i < pts.length; i++) {
-          const p1 = pts[i];
-          const p2 = pts[(i + 1) % pts.length];
-          const depthAlpha = Math.max(0.24, Math.min(0.88, p1.scale * 0.65));
-
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(${ring.color}, ${depthAlpha})`;
-          ctx.lineWidth = Math.max(1.4, p1.scale * 2.1);
-          ctx.stroke();
-
-          if (i % 15 === 0) {
-            ctx.beginPath();
-            ctx.arc(p1.x, p1.y, Math.max(2.6, p1.scale * 3.6), 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${ring.color}, 1)`;
-            ctx.fill();
-          }
-        }
-      });
-    }
-
-    function draw3DNodes(time) {
-      const projected = [];
-
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const pulse = Math.sin(time * n.speed + n.phase) * 24;
-        const world = rotate3D(
-          n.baseX + pulse * 0.65,
-          n.baseY + pulse,
-          n.baseZ - pulse * 0.65,
-          rotX,
-          rotY
-        );
-        const proj = project3D(world.x, world.y, world.z);
-        projected.push({ ...proj, node: n });
-      }
-
-      projected.sort((a, b) => b.z - a.z);
-
-      for (let i = 0; i < projected.length; i++) {
-        const a = projected[i];
-        for (let j = i + 1; j < projected.length; j++) {
-          const b = projected[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < 130) {
-            const alpha = (1 - dist / 130) * Math.min(0.55, a.scale * 0.42);
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = a.node.isOrange
-              ? `rgba(255, 125, 0, ${alpha})`
-              : `rgba(255, 46, 147, ${alpha})`;
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-          }
-        }
-      }
-
-      for (let i = 0; i < projected.length; i++) {
-        const p = projected[i];
-        const radius = Math.max(2, p.node.size * p.scale);
-        const alpha = Math.max(0.4, Math.min(1, p.scale * 0.95));
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.node.isOrange
-          ? `rgba(255, 130, 0, ${alpha})`
-          : `rgba(255, 52, 152, ${alpha})`;
-        ctx.fill();
-
-        if (mouse.x !== null && mouse.y !== null) {
-          const mdx = p.x - mouse.x;
-          const mdy = p.y - mouse.y;
-          const mDist = Math.hypot(mdx, mdy);
-          if (mDist < 190) {
-            const mAlpha = (1 - mDist / 190) * 0.72;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(255, 165, 80, ${mAlpha})`;
-            ctx.lineWidth = 1.25;
-            ctx.stroke();
-          }
-        }
-      }
-    }
-
-    function animate(time) {
-      ctx.fillStyle = 'rgba(9, 9, 13, 0.28)';
-      ctx.fillRect(0, 0, width, height);
-
-      targetRotY += 0.0032;
-      rotX += (targetRotX - rotX) * 0.06;
-      rotY += (targetRotY - rotY) * 0.06;
-
-      draw3DCore(time);
-      draw3DRings(time);
-      draw3DNodes(time);
-
+    function animate() {
+      uniforms.uTime.value = clock.getElapsedTime();
+      uniforms.uMouse.value.lerp(targetMouse, 0.05);
+      renderer.render(scene, camera);
       requestAnimationFrame(animate);
     }
 
-    resize();
-    requestAnimationFrame(animate);
+    animate();
   </script>
 </body>
 </html>
