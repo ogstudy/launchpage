@@ -16,7 +16,7 @@
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #09090d;
+      background-color: #07090b;
       color: #ffffff;
       min-height: 100vh;
       display: flex;
@@ -38,90 +38,126 @@
     .card {
       position: relative;
       z-index: 2;
-      width: 90%;
-      max-width: 660px;
-      padding: 3.5rem 2.5rem;
-      border-radius: 24px;
-      background: rgba(14, 14, 20, 0.48);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(34, 197, 94, 0.30);
+      width: 92%;
+      max-width: 640px;
+      padding: 3.25rem 2.25rem;
+      border-radius: 28px;
+      background: rgba(12, 15, 18, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.72),
-        0 0 60px rgba(255, 122, 0, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        0 30px 80px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 122, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       text-align: center;
     }
 
     .badge {
-      display: inline-block;
-      padding: 0.42rem 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 1.05rem;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #22c55e;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.38);
-      margin-bottom: 1.5rem;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      margin-bottom: 1.35rem;
+    }
+
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff7a00;
+      box-shadow: 0 0 10px #ff7a00;
     }
 
     h1 {
-      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-size: clamp(2.5rem, 5.5vw, 3.75rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ff7a00 0%, #ff5500 52%, #22c55e 100%);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(125deg, #ff8c1a 0%, #ff5e00 50%, #22c55e 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
-      filter: drop-shadow(0 0 24px rgba(255, 122, 0, 0.28));
     }
 
     p.subtitle {
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       line-height: 1.65;
+      color: #cbd5e1;
+      max-width: 470px;
+      margin: 0 auto 1.5rem auto;
+    }
+
+    .pillars {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+    }
+
+    .pillar {
+      font-size: 0.8rem;
+      font-weight: 600;
       color: #e2e8f0;
-      max-width: 490px;
-      margin: 0 auto 2rem auto;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .contact-group {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.6rem;
       font-size: 0.95rem;
-      color: #cbd5e1;
-    }
-
-    .help-link {
-      color: #22c55e;
-      text-decoration: none;
-      font-weight: 700;
-      transition: color 0.2s ease, text-shadow 0.2s ease;
-    }
-
-    .help-link:hover {
-      color: #ff7a00;
-      text-shadow: 0 0 14px rgba(255, 122, 0, 0.75);
-    }
-
-    .email-note {
-      font-size: 0.85rem;
       color: #94a3b8;
     }
 
-    .email-note a {
-      color: #e2e8f0;
+    .help-link {
+      display: inline-block;
+      padding: 0.65rem 1.4rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 122, 0, 0.16), rgba(34, 197, 94, 0.14));
+      border: 1px solid rgba(255, 122, 0, 0.35);
+      color: #ffffff;
       text-decoration: none;
-      border-bottom: 1px dashed rgba(226, 232, 240, 0.45);
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .help-link:hover {
+      transform: translateY(-1px);
+      border-color: #22c55e;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.18);
+    }
+
+    .email-note {
+      font-size: 0.84rem;
+      color: #64748b;
+    }
+
+    .email-note a {
+      color: #cbd5e1;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(203, 213, 225, 0.35);
       transition: color 0.2s ease, border-color 0.2s ease;
     }
 
     .email-note a:hover {
-      color: #22c55e;
-      border-color: #22c55e;
+      color: #ff8c1a;
+      border-color: #ff8c1a;
     }
   </style>
 </head>
@@ -132,8 +168,13 @@
     <div class="badge">LAUNCHING SOON</div>
     <h1>OG STUDY</h1>
     <p class="subtitle">
-      Learn Smarter, Excel Faster. We're putting the finishing touches on our platform.
+      Learn Smarter, Excel Faster. Building a smarter study hub and student store in one place.
     </p>
+    <div class="pillars">
+      <span class="pillar">Smart Study Resources</span>
+      <span class="pillar">Study &amp; Campus Essentials</span>
+      <span class="pillar">Student Fashion &amp; Gear</span>
+    </div>
     <div class="contact-group">
       <div>
         <a
@@ -173,7 +214,7 @@
       }
     `;
 
-    // Smooth volumetric wave & bloom shader in Orange (#ff7a00) and Green (#22c55e)
+    // Soft, wide volumetric orange & green studio light clouds (no harsh thin lines)
     const fragmentShader = `
       precision highp float;
 
@@ -181,44 +222,36 @@
       uniform vec2 uResolution;
       uniform vec2 uMouse;
 
-      float waveRibbon(vec2 uv, float freq, float speed, float amp, float yOffset, float thickness) {
-        float x = uv.x * freq + uTime * speed + uMouse.x * 0.45;
-        float depthShift = sin(uv.x * 1.4 - uTime * 0.35) * 0.14;
-        float yWave = sin(x + cos(x * 0.65 - uTime * 0.4)) * amp + yOffset + depthShift + uMouse.y * 0.25;
-        float dist = abs(uv.y - yWave);
-        return pow(thickness / max(dist, 0.004), 1.45);
+      float softBand(vec2 uv, float freq, float speed, float amp, float yPos, float softness) {
+        float wave = sin(uv.x * freq + uTime * speed + uMouse.x * 0.6) * amp
+                   + cos(uv.x * (freq * 0.5) - uTime * (speed * 0.7)) * (amp * 0.45);
+        float d = abs(uv.y - (yPos + wave + uMouse.y * 0.18));
+        return exp(-pow(d / softness, 2.0));
       }
 
       void main() {
         vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / min(uResolution.x, uResolution.y);
 
-        // Deep dark base
-        vec3 baseColor = vec3(0.035, 0.042, 0.045);
+        vec3 bg = vec3(0.026, 0.033, 0.038);
+        vec3 orange = vec3(1.0, 0.46, 0.04);
+        vec3 green = vec3(0.11, 0.76, 0.36);
+        vec3 amber = vec3(1.0, 0.64, 0.16);
 
-        // Ambient radial blooms in orange and emerald green
-        float glowOrange = exp(-length(uv - vec2(-0.42 + uMouse.x * 0.2, 0.18 + uMouse.y * 0.15)) * 2.1);
-        float glowGreen  = exp(-length(uv - vec2(0.45 - uMouse.x * 0.2, -0.22 - uMouse.y * 0.15)) * 2.0);
+        // Large soft light pools
+        float pool1 = exp(-length(uv - vec2(-0.55 + uMouse.x * 0.25, 0.22 + uMouse.y * 0.2)) * 1.45);
+        float pool2 = exp(-length(uv - vec2(0.58 - uMouse.x * 0.25, -0.24 - uMouse.y * 0.2)) * 1.4);
 
-        vec3 orange    = vec3(1.0, 0.45, 0.02);
-        vec3 green     = vec3(0.13, 0.78, 0.37);
-        vec3 warmAmber = vec3(1.0, 0.65, 0.18);
+        // Broad, diffused glowing bands
+        float band1 = softBand(uv, 1.45, 0.35, 0.22, 0.06, 0.24);
+        float band2 = softBand(uv, 1.15, -0.28, 0.26, -0.14, 0.28);
 
-        vec3 col = baseColor;
-        col += orange * glowOrange * 0.34;
-        col += green  * glowGreen  * 0.30;
+        vec3 col = bg;
+        col += mix(orange, amber, 0.35) * (pool1 * 0.34 + band1 * 0.24);
+        col += green * (pool2 * 0.32 + band2 * 0.22);
 
-        // Sweeping depth ribbons
-        float r1 = waveRibbon(uv, 2.2, 0.65, 0.28, 0.12, 0.024);
-        float r2 = waveRibbon(uv, 1.7, -0.48, 0.34, -0.10, 0.028);
-        float r3 = waveRibbon(uv, 2.8, 0.85, 0.20, -0.24, 0.018);
-
-        col += mix(orange, warmAmber, 0.45) * r1 * 0.22;
-        col += mix(green, orange, 0.32)    * r2 * 0.20;
-        col += green * r3 * 0.15;
-
-        // Soft vignette at screen edges
-        float vig = 1.0 - smoothstep(0.45, 1.35, length(uv));
-        col *= mix(0.65, 1.05, vig);
+        // Smooth edge falloff
+        float vig = 1.0 - smoothstep(0.45, 1.45, length(uv));
+        col *= mix(0.55, 1.0, vig);
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -249,7 +282,7 @@
 
     function animate() {
       uniforms.uTime.value = clock.getElapsedTime();
-      uniforms.uMouse.value.lerp(targetMouse, 0.05);
+      uniforms.uMouse.value.lerp(targetMouse, 0.04);
       renderer.render(scene, camera);
       requestAnimationFrame(animate);
     }
